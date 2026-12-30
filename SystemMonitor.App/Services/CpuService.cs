@@ -52,38 +52,31 @@ public class CpuService
    {
       List<CpuSample> currentSamples = GetCpuSamples();
       Dictionary<string, double> cpuUsage = new();
-      
+
       foreach (CpuSample sample in currentSamples)
       {
          // Check whether we have a previous sample for this CPU core
-         if (_prevSamples.TryGetValue(sample.CoreName, out CpuSample? previous))
+         if (!_prevSamples.TryGetValue(sample.CoreName, out CpuSample? previous))
          {
-            // total - prev 
-            long deltaTotal = sample.TotalTime - previous.TotalTime;
-            long deltaIdle = sample.IdleTime - previous.IdleTime;
-
-            // Avoid division by zero
-            if (deltaTotal > 0)
-            {
-               // calculates usage
-               double usage = 100.0 * (1.0 - (double)deltaIdle / deltaTotal);
-               cpuUsage[sample.CoreName] = Math.Clamp(usage, 0.0, 100.0);
-            }
-            else
-            {
-               cpuUsage[sample.CoreName] = 0.0;
-            }
+            // first reading has nothing to compare
+            cpuUsage[sample.CoreName] = 0.0;
          }
          else
          {
-            // First reading has no previous sample to compare against
-            cpuUsage[sample.CoreName] = 0.0;
-         }
+            // current - prev
+            long deltaTotal = sample.TotalTime - previous.TotalTime;
+            long deltaIdle = sample.IdleTime - previous.IdleTime;
+            
+            // calculates usage
+            double usage = deltaTotal > 0
+               ? 100.0 * (1.0 - (double)deltaIdle / deltaTotal)
+               : 0.0;
 
-         // Save this reading for the next refresh
+            cpuUsage[sample.CoreName] = Math.Clamp(usage, 0.0, 100.0);
+         }
+         //saves reading for refresh
          _prevSamples[sample.CoreName] = sample;
       }
-
       return cpuUsage;
    }
 }
