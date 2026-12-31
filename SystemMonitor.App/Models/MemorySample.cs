@@ -2,6 +2,12 @@ namespace SystemMonitor.App.Models;
 
 public class MemorySample
 {
-    public int TotalMem { get; set; }
-    public int AvailableMem { get; set; }
+    public long TotalMem { get; set; }
+    public long AvailableMem { get; set; }
+
+    public MemorySample(long totalMem, long availableMem)
+    {
+        TotalMem = totalMem;
+        AvailableMem = availableMem;
+    }
 }
