@@ -2,7 +2,7 @@
 
 A desktop dashboard that shows what your machine is doing at a glance, built with C#, [Avalonia UI](https://avaloniaui.net/) and the MVVM pattern.
 
-![System Monitor dashboard](docs/screenshot.png)
+![System Monitor dashboard](screenshot.png)
 
 ## Features
 
