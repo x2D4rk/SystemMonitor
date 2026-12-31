@@ -31,6 +31,9 @@ public partial class MainViewModel : ViewModelBase
     
     [ObservableProperty]
     private string status = "Starting...";
+    
+    [ObservableProperty]
+    private DriveViewModel drive;
 
     // Individual CPU cores
     public ObservableCollection<CpuViewModel> Cores { get; } = new();
@@ -38,12 +41,15 @@ public partial class MainViewModel : ViewModelBase
     // Individual temperature sensors
     public ObservableCollection<SensorViewModel> Sensors { get; } = new();
 
-    public MainViewModel(CpuService cpuService, MemoryService memoryService, TemperatureService temperatureService)
+    public MainViewModel(CpuService cpuService, MemoryService memoryService, TemperatureService temperatureService,
+        DriveViewModel drive)
     {
         _cpuService = cpuService;
         _memoryService = memoryService;
         _temperatureService = temperatureService;
 
+        Drive =  drive;
+        
         // Create timer
         _timer = new DispatcherTimer
         {
@@ -67,6 +73,7 @@ public partial class MainViewModel : ViewModelBase
             UpdateCpuUsage();
             UpdateMemoryUsage();
             UpdateTemperatures();
+            Drive.UpdateUsage();
 
             Status = "Monitoring system";
         }

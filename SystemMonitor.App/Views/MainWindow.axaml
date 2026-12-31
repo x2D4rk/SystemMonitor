@@ -91,7 +91,7 @@
             <UniformGrid Columns="4" ColumnSpacing="40" Margin="0,30,0,30">
                 <StackPanel>
                     <TextBlock Classes="heading" Text="CPU" />
-                    <TextBlock Classes="big" Text="{Binding CpuUsage, StringFormat='{}{0:F0}%'}" Margin="0,8,0,8" />
+                    <TextBlock Classes="big" Text="{Binding CpuUsage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
                     <ProgressBar Value="{Binding CpuUsage}" />
                     <TextBlock Classes="muted" Text="Usage" Margin="0,16,0,0" />
                 </StackPanel>
@@ -105,16 +105,16 @@
 
                 <StackPanel>
                     <TextBlock Classes="heading" Text="Memory" />
-                    <TextBlock Classes="big" Text="{Binding MemoryUsage, StringFormat='{}{0:F0}%'}" Margin="0,8,0,8" />
+                    <TextBlock Classes="big" Text="{Binding MemoryUsage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
                     <ProgressBar Value="{Binding MemoryUsage}" />
                     <TextBlock Classes="muted" Text="Used" Margin="0,16,0,0" />
                 </StackPanel>
 
                 <StackPanel>
                     <TextBlock Classes="heading" Text="Disk" />
-                    <TextBlock Classes="big" Text="71%" Margin="0,8,0,8" />
-                    <ProgressBar Value="71" />
-                    <TextBlock Classes="muted" Text="710 of 1000 GB" Margin="0,16,0,0" />
+                    <TextBlock Classes="big"  Text="{Binding Drive.Usage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
+                    <ProgressBar Value="{Binding Drive.Usage}" />
+                    <TextBlock Classes="muted" Text="{Binding Drive.SpaceDisplay}" Margin="0,16,0,0" />
                 </StackPanel>
             </UniformGrid>
 

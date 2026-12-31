@@ -29,6 +29,8 @@ public partial class App : Application
             services.AddSingleton<MemoryService>();
             services.AddSingleton<TemperatureService>();
             services.AddSingleton<MainViewModel>();
+            services.AddSingleton<DriveService>();
+            services.AddSingleton<DriveViewModel>();
             
             _serviceProvider = services.BuildServiceProvider();
             
