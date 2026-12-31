@@ -31,6 +31,8 @@ public partial class App : Application
             services.AddSingleton<MainViewModel>();
             services.AddSingleton<DriveService>();
             services.AddSingleton<DriveViewModel>();
+            services.AddSingleton<GpuService>();
+            services.AddSingleton<GpuViewModel>();
             
             _serviceProvider = services.BuildServiceProvider();
             

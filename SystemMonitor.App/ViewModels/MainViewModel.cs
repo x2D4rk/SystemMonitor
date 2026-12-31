@@ -34,6 +34,9 @@ public partial class MainViewModel : ViewModelBase
     
     [ObservableProperty]
     private DriveViewModel drive;
+    
+    [ObservableProperty]
+    private GpuViewModel gpu;
 
     // Individual CPU cores
     public ObservableCollection<CpuViewModel> Cores { get; } = new();
@@ -42,13 +45,14 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<SensorViewModel> Sensors { get; } = new();
 
     public MainViewModel(CpuService cpuService, MemoryService memoryService, TemperatureService temperatureService,
-        DriveViewModel drive)
+        DriveViewModel drive, GpuViewModel gpu)
     {
         _cpuService = cpuService;
         _memoryService = memoryService;
         _temperatureService = temperatureService;
 
         Drive =  drive;
+        Gpu = gpu;
         
         // Create timer
         _timer = new DispatcherTimer
@@ -74,7 +78,7 @@ public partial class MainViewModel : ViewModelBase
             UpdateMemoryUsage();
             UpdateTemperatures();
             Drive.UpdateUsage();
-
+            Gpu.updateGpuInfo();
             Status = "Monitoring system";
         }
         catch (Exception ex)

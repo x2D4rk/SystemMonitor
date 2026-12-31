@@ -98,9 +98,9 @@
 
                 <StackPanel>
                     <TextBlock Classes="heading" Text="GPU" />
-                    <TextBlock Classes="big" Text="62%" Margin="0,8,0,8" />
-                    <ProgressBar Value="62" />
-                    <TextBlock Classes="muted" Text="1.9 GHz" Margin="0,16,0,0" />
+                    <TextBlock Classes="big" Text="{Binding Gpu.Usage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
+                    <ProgressBar Value="{Binding Gpu.Usage}" />
+                    <TextBlock Classes="muted" Text="{Binding Gpu.ClockSpeed, StringFormat='{}{0} Ghz'}" Margin="0,16,0,0" />
                 </StackPanel>
 
                 <StackPanel>
