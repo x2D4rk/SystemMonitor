@@ -15,12 +15,6 @@
         Foreground="#F0F1F3"
         FontFamily="avares://SystemMonitor.App/Assets/Fonts#IBM Plex Sans">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
-
     <Window.Styles>
         <Style Selector="TextBlock">
             <Setter Property="FontSize" Value="18" />
@@ -83,13 +77,12 @@
         </Style>
     </Window.Styles>
 
-    <!-- All readings below are static placeholders -->
     <ScrollViewer>
         <StackPanel Margin="40,30,40,30">
 
             <Panel Height="30">
                 <TextBlock Text="System Monitor" FontSize="24" FontWeight="SemiBold" />
-                <TextBlock Classes="muted" Text="Uptime 3h 42m" HorizontalAlignment="Right" />
+                <TextBlock Classes="muted" Text="{Binding Status}" HorizontalAlignment="Right" />
             </Panel>
 
             <Border Classes="divider" Margin="0,20,0,0" />
@@ -98,30 +91,30 @@
             <UniformGrid Columns="4" ColumnSpacing="40" Margin="0,30,0,30">
                 <StackPanel>
                     <TextBlock Classes="heading" Text="CPU" />
-                    <TextBlock Classes="big" Text="37%" Margin="0,8,0,8" />
-                    <ProgressBar Value="37" />
-                    <TextBlock Classes="muted" Text="4.2 GHz" Margin="0,16,0,0" />
+                    <TextBlock Classes="big" Text="{Binding CpuUsage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
+                    <ProgressBar Value="{Binding CpuUsage}" />
+                    <TextBlock Classes="muted" Text="Usage" Margin="0,16,0,0" />
                 </StackPanel>
 
                 <StackPanel>
                     <TextBlock Classes="heading" Text="GPU" />
-                    <TextBlock Classes="big" Text="62%" Margin="0,8,0,8" />
-                    <ProgressBar Value="62" />
-                    <TextBlock Classes="muted" Text="1.9 GHz" Margin="0,16,0,0" />
+                    <TextBlock Classes="big" Text="{Binding Gpu.Usage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
+                    <ProgressBar Value="{Binding Gpu.Usage}" />
+                    <TextBlock Classes="muted" Text="{Binding Gpu.ClockSpeed, StringFormat='{}{0} Ghz'}" Margin="0,16,0,0" />
                 </StackPanel>
 
                 <StackPanel>
                     <TextBlock Classes="heading" Text="Memory" />
-                    <TextBlock Classes="big" Text="54%" Margin="0,8,0,8" />
-                    <ProgressBar Value="54" />
-                    <TextBlock Classes="muted" Text="17.3 of 32 GB" Margin="0,16,0,0" />
+                    <TextBlock Classes="big" Text="{Binding MemoryUsage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
+                    <ProgressBar Value="{Binding MemoryUsage}" />
+                    <TextBlock Classes="muted" Text="Used" Margin="0,16,0,0" />
                 </StackPanel>
 
                 <StackPanel>
                     <TextBlock Classes="heading" Text="Disk" />
-                    <TextBlock Classes="big" Text="71%" Margin="0,8,0,8" />
-                    <ProgressBar Value="71" />
-                    <TextBlock Classes="muted" Text="710 of 1000 GB" Margin="0,16,0,0" />
+                    <TextBlock Classes="big"  Text="{Binding Drive.Usage, StringFormat='{}{0:F1}%'}" Margin="0,8,0,8" />
+                    <ProgressBar Value="{Binding Drive.Usage}" />
+                    <TextBlock Classes="muted" Text="{Binding Drive.SpaceDisplay}" Margin="0,16,0,0" />
                 </StackPanel>
             </UniformGrid>
 
@@ -131,82 +124,47 @@
 
                 <!-- Temperatures -->
                 <StackPanel>
-                    <TextBlock Classes="heading" Text="Temperatures" Margin="0,0,0,10" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                        <TextBlock Classes="heading" Text="Temperatures" />
+                        <TextBlock Grid.Column="1" Classes="muted"
+                                   Text="{Binding MainTemperature, StringFormat='Main: {0:F1} °C'}" />
+                    </Grid>
 
-                    <Border Classes="row">
-                        <Panel>
-                            <TextBlock Text="CPU" />
-                            <TextBlock Classes="temp" Text="52 °C" />
-                        </Panel>
-                    </Border>
-
-                    <Border Classes="row">
-                        <Panel>
-                            <TextBlock Text="GPU" />
-                            <TextBlock Classes="temp" Text="68 °C" />
-                        </Panel>
-                    </Border>
-
-                    <Border Classes="row">
-                        <Grid ColumnDefinitions="*,*,*">
-                            <TextBlock Text="GPU hotspot" FontWeight="SemiBold" />
-                            
-                            <TextBlock Grid.Column="2" Classes="temp" Text="64 °C" />
-                        </Grid>
-                    </Border>
-
-                    <Border Classes="row">
-                        <Panel>
-                            <TextBlock Text="NVMe SSD" />
-                            <TextBlock Classes="temp" Text="41 °C" />
-                        </Panel>
-                    </Border>
-
-                    <Border Classes="row">
-                        <Panel>
-                            <TextBlock Text="Motherboard" />
-                            <TextBlock Classes="temp" Text="36 °C" />
-                        </Panel>
-                    </Border>
+                    <ItemsControl ItemsSource="{Binding Sensors}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:SensorViewModel">
+                                <Border Classes="row">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Label}" />
+                                            <TextBlock Classes="muted" FontSize="12"
+                                                       Text="{Binding SensorName}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Classes="temp"
+                                                   Text="{Binding Temperature, StringFormat='{}{0:F1} °C'}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <!-- Per-core usage -->
                 <StackPanel Grid.Column="1">
                     <TextBlock Classes="heading" Text="CPU cores" Margin="0,0,0,14" />
 
-                    <Grid ColumnDefinitions="90,*,80" RowDefinitions="35,35,35,35,35,35,35,35">
-                        <TextBlock Grid.Row="0" Text="Core 0" />
-                        <ProgressBar Grid.Row="0" Grid.Column="1" Value="45" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Classes="percent" Text="45%" />
-
-                        <TextBlock Grid.Row="1" Text="Core 1" />
-                        <ProgressBar Grid.Row="1" Grid.Column="1" Value="28" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Classes="percent" Text="28%" />
-
-                        <TextBlock Grid.Row="2" Text="Core 2" />
-                        <ProgressBar Grid.Row="2" Grid.Column="1" Value="61" />
-                        <TextBlock Grid.Row="2" Grid.Column="2" Classes="percent" Text="61%" />
-
-                        <TextBlock Grid.Row="3" Text="Core 3" />
-                        <ProgressBar Grid.Row="3" Grid.Column="1" Value="33" />
-                        <TextBlock Grid.Row="3" Grid.Column="2" Classes="percent" Text="33%" />
-
-                        <TextBlock Grid.Row="4" Text="Core 4" />
-                        <ProgressBar Grid.Row="4" Grid.Column="1" Value="52" />
-                        <TextBlock Grid.Row="4" Grid.Column="2" Classes="percent" Text="52%" />
-
-                        <TextBlock Grid.Row="5" Text="Core 5" />
-                        <ProgressBar Grid.Row="5" Grid.Column="1" Value="19" />
-                        <TextBlock Grid.Row="5" Grid.Column="2" Classes="percent" Text="19%" />
-
-                        <TextBlock Grid.Row="6" Text="Core 6" />
-                        <ProgressBar Grid.Row="6" Grid.Column="1" Value="37" />
-                        <TextBlock Grid.Row="6" Grid.Column="2" Classes="percent" Text="37%" />
-
-                        <TextBlock Grid.Row="7" Text="Core 7" />
-                        <ProgressBar Grid.Row="7" Grid.Column="1" Value="21" />
-                        <TextBlock Grid.Row="7" Grid.Column="2" Classes="percent" Text="21%" />
-                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Cores}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CpuViewModel">
+                                <Grid ColumnDefinitions="90,*,80" Height="35">
+                                    <TextBlock Text="{Binding CoreName}" />
+                                    <ProgressBar Grid.Column="1" Value="{Binding Usage}" />
+                                    <TextBlock Grid.Column="2" Classes="percent"
+                                               Text="{Binding Usage, StringFormat='{}{0:F0}%'}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
             </Grid>
         </StackPanel>
