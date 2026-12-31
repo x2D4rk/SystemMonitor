@@ -19,7 +19,8 @@ public class CpuService
       
       foreach (string line in lines)
       {
-         if (line.StartsWith("cpu") && (line.Length == 3 || char.IsDigit(line[3])))
+         if (line.StartsWith("cpu", StringComparison.Ordinal) &&
+             (line.Length == 3 || char.IsDigit(line[3]) || char.IsWhiteSpace(line[3])))
          {
             cpuLines.Add(line);
          }
